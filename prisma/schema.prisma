@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  name          String
+  password      String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  posts         Post[] // Một người dùng có thể có nhiều bài viết
+  refreshTokens RefreshToken[] // Một người dùng có thể có nhiều refresh token
+}
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String? // Đã để nullable vì nội dung có thể không có
+  authorId  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade, onUpdate: NoAction) // Quan hệ với User, cascade delete
+}
+
+model RefreshToken {
+  token     String   @unique // Đã đánh dấu unique
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction) // Quan hệ với User
+}
